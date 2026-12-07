@@ -1,29 +1,34 @@
+
 # Add 'root' label to any root file changes
 root:
   - changed-files:
-    - '/*'
-    - '/.*'
+      - any-glob-to-any-file:
+          - '/*'
+          - '/.*'
 
 # Add 'AnyChange' label to any changes within the entire repository
 AnyChange:
   - changed-files:
-    - '**'
+      - any-glob-to-any-file:
+          - '**'
 
 # Add 'Documentation' label to any changes in markdown files or documentation folders
 documentation:
   - changed-files:
-    - '**/*.md'
-    - 'docs/**'
-    - 'docs/*'
-    - 'guides/*'
+      - any-glob-to-any-file:
+          - '**/*.md'
+          - 'docs/**'
+          - 'docs/*'
+          - 'guides/*'
 
 # Add 'source' label to any change to src files within the source dir EXCEPT for the docs sub-folder
 source:
   - changed-files:
-      - 'src/**/*'
-      - '!src/docs/*'
+      - any-glob-to-any-file:
+          - 'src/**/*'
+          - '!src/docs/*'
 
-# Add 'feature' label to any PR where the head branch name starts with `feature` or has a `feature` section in the name
+# Add 'feature' label to any PR where the head branch name starts with feature
 feature:
   - head-branch: ['^feature', 'feature']
 
@@ -33,62 +38,57 @@ release:
 bug:
   - head-branch: ['^bug', 'bug']
   - changed-files:
-      - '**/bug/**'
+      - any-glob-to-any-file:
+          - '**/bug/**'
 
-# Add 'duplicate' label to any PRs with duplicate content
 duplicate:
   - head-branch: ['^duplicate', 'duplicate']
 
-# Add 'enhancement' label to any changes related to feature enhancements
 enhancement:
   - head-branch: ['^enhancement', 'enhancement']
   - changed-files:
-    - '**/enhancement/**'
+      - any-glob-to-any-file:
+          - '**/enhancement/**'
 
-# Add 'good first issue' label to any PRs marked as beginner-friendly
 good first issue:
   - head-branch: ['^good-first-issue', 'good-first-issue']
 
-# Add 'help wanted' label to any PRs requesting assistance
 help wanted:
   - head-branch: ['^help-wanted', 'help-wanted']
 
-# Add 'invalid' label to any PRs with invalid content
 invalid:
   - head-branch: ['^invalid', 'invalid']
 
-# Add 'question' label to any PRs with questions
 question:
   - head-branch: ['^question', 'question']
 
-# Add 'wontfix' label to any PRs that won't be fixed
 wontfix:
   - head-branch: ['^wontfix', 'wontfix']
 
-# Add 'security' label to any changes related to security fixes
 security:
   - head-branch: ['^security', 'security']
   - changed-files:
-    - '**/security/**'
+      - any-glob-to-any-file:
+          - '**/security/**'
 
-# Add 'performance' label to any changes improving performance
 performance:
   - head-branch: ['^performance', 'performance']
   - changed-files:
-    - '**/performance/**'
+      - any-glob-to-any-file:
+          - '**/performance/**'
 
-# Add 'refactor' label to any changes related to code refactoring
 refactor:
   - head-branch: ['^refactor', 'refactor']
   - changed-files:
-    - '**/refactor/**'
+      - any-glob-to-any-file:
+          - '**/refactor/**'
 
-# Add 'tests' label to any changes in test files
 tests:
   - changed-files:
-    - 'tests/**'
+      - any-glob-to-any-file:
+          - 'tests/**'
 
-# Add 'ci/cd' label to any changes in GitHub Actions workflows
 ci/cd:
   - changed-files:
-    - '.github/workflows/**'
+      - any-glob-to-any-file:
+          - '.github/workflows/**'
