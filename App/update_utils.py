@@ -1,3 +1,4 @@
+import hashlib
 import requests
 import os
 import sys
@@ -15,6 +16,7 @@ def get_local_version():
     return "0.0.0"
 
 REPO = "RodrigoGalvao9/Editor-de-texto"
+CHECKSUMS_NAME = "SHA256SUMS"
 
 def get_asset_name():
     system = platform.system().lower()
@@ -24,6 +26,19 @@ def get_asset_name():
         return "BlocoDeNotas"
     else:
         raise Exception("Sistema operacional não suportado")
+
+def get_expected_hash(assets, asset_name):
+    """Retorna o SHA-256 publicado na release para o arquivo, ou None se não houver."""
+    for asset in assets:
+        if asset["name"] == CHECKSUMS_NAME:
+            response = requests.get(asset["browser_download_url"], timeout=10)
+            response.raise_for_status()
+            # Formato do sha256sum: "<hash>  <arquivo>" (ou "<hash> *<arquivo>")
+            for line in response.text.splitlines():
+                parts = line.split()
+                if len(parts) == 2 and parts[1].lstrip("*") == asset_name:
+                    return parts[0].lower()
+    return None
 
 def check_for_updates(auto_download=True):
     local_version = get_local_version()
@@ -48,8 +63,12 @@ def check_for_updates(auto_download=True):
                     asset_url = asset["browser_download_url"]
                     break
 
+            expected_hash = None
             if asset_url and auto_download:
-                download_and_replace(asset_url, asset_name)
+                expected_hash = get_expected_hash(data["assets"], asset_name)
+
+            if expected_hash:
+                download_and_replace(asset_url, asset_name, expected_hash)
             else:
                 webbrowser.open(data["html_url"])
         else:
@@ -57,16 +76,23 @@ def check_for_updates(auto_download=True):
     except Exception as e:
         print(f"Erro ao verificar atualizações: {e}")
 
-def download_and_replace(url, asset_name):
+def download_and_replace(url, asset_name, expected_hash):
     print("Baixando atualização...")
     # Diretório novo e exclusivo, para que o caminho do executável não seja previsível
     local_path = os.path.join(tempfile.mkdtemp(prefix="editor-update-"), asset_name)
 
     with requests.get(url, stream=True, timeout=30) as r:
         r.raise_for_status()
+        digest = hashlib.sha256()
         with open(local_path, "wb") as f:
             for chunk in r.iter_content(chunk_size=8192):
                 f.write(chunk)
+                digest.update(chunk)
+
+    if digest.hexdigest() != expected_hash:
+        os.remove(local_path)
+        print("Atualização recusada: o hash do arquivo não confere.")
+        return
 
     print(f"Atualização baixada para: {local_path}")
     print("Iniciando nova versão...")
