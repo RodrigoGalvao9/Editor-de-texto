@@ -95,7 +95,7 @@ def test_download_and_replace_cross_platform(mock_get, tmp_path, monkeypatch):
             assert final_file.read_bytes() == fake_content
 
             # Verifica se o executável foi iniciado
-            mock_popen.assert_called_once_with([str(final_file)], shell=True)
+            mock_popen.assert_called_once_with([str(final_file)])
     else:
         with patch("App.update_utils.subprocess.Popen") as mock_popen:
             monkeypatch.setattr(update_utils.platform, "system", lambda: "Linux")
