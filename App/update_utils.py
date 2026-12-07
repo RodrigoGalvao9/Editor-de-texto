@@ -59,9 +59,10 @@ def check_for_updates(auto_download=True):
 
 def download_and_replace(url, asset_name):
     print("Baixando atualização...")
-    local_path = os.path.join(tempfile.gettempdir(), asset_name)
+    # Diretório novo e exclusivo, para que o caminho do executável não seja previsível
+    local_path = os.path.join(tempfile.mkdtemp(prefix="editor-update-"), asset_name)
 
-    with requests.get(url, stream=True) as r:
+    with requests.get(url, stream=True, timeout=30) as r:
         r.raise_for_status()
         with open(local_path, "wb") as f:
             for chunk in r.iter_content(chunk_size=8192):
@@ -71,12 +72,12 @@ def download_and_replace(url, asset_name):
     print("Iniciando nova versão...")
 
     try:
-        if platform.system().lower() == "windows":
-            subprocess.Popen([local_path], shell=True)
-        else:
-            os.chmod(local_path, 0o755)
-            subprocess.Popen([local_path])
+        if platform.system().lower() != "windows":
+            os.chmod(local_path, 0o700)
+        subprocess.Popen([local_path])
     except Exception as e:
+        # Mantém o editor aberto se a nova versão não iniciar
         print(f"Erro ao iniciar a nova versão: {e}")
-    finally:
-        sys.exit(0)
+        return
+
+    sys.exit(0)
