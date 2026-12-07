@@ -1,3 +1,4 @@
+import hashlib
 import pytest
 from unittest.mock import patch, MagicMock
 import App.update_utils as update_utils
@@ -27,17 +28,22 @@ def test_check_for_updates_new_version(mock_get, mock_version_file):
             {
                 "name": expected_asset,
                 "browser_download_url": f"http://fake-url/{expected_asset}"
+            },
+            {
+                "name": "SHA256SUMS",
+                "browser_download_url": "http://fake-url/SHA256SUMS"
             }
         ],
         "html_url": "http://fake-release-page"
     }
     mock_response.raise_for_status = lambda: None
+    mock_response.text = f"abc123  {expected_asset}\n"
     mock_get.return_value = mock_response
 
     with patch("App.update_utils.download_and_replace") as mock_download:
         update_utils.check_for_updates(auto_download=True)
         mock_download.assert_called_once_with(
-            f"http://fake-url/{expected_asset}", expected_asset
+            f"http://fake-url/{expected_asset}", expected_asset, "abc123"
         )
 
 @patch("App.update_utils.requests.get")
@@ -88,7 +94,7 @@ def test_download_and_replace_cross_platform(mock_get, tmp_path, monkeypatch):
             monkeypatch.setattr(update_utils.platform, "system", lambda: "Windows")
 
             # Chama a função sob teste
-            update_utils.download_and_replace("http://fake-url/" + asset_name, str(final_file))
+            update_utils.download_and_replace("http://fake-url/" + asset_name, str(final_file), hashlib.sha256(fake_content).hexdigest())
 
             # Verifica se o arquivo foi baixado corretamente
             assert final_file.exists()
@@ -101,7 +107,7 @@ def test_download_and_replace_cross_platform(mock_get, tmp_path, monkeypatch):
             monkeypatch.setattr(update_utils.platform, "system", lambda: "Linux")
 
             # Chama a função sob teste
-            update_utils.download_and_replace("http://fake-url/" + asset_name, str(final_file))
+            update_utils.download_and_replace("http://fake-url/" + asset_name, str(final_file), hashlib.sha256(fake_content).hexdigest())
 
             # Verifica se o arquivo foi baixado corretamente
             assert final_file.exists()
@@ -109,3 +115,35 @@ def test_download_and_replace_cross_platform(mock_get, tmp_path, monkeypatch):
 
             # Verifica se o executável foi iniciado com permissões corretas
             mock_popen.assert_any_call([str(final_file)])
+
+@patch("App.update_utils.requests.get")
+def test_download_rejects_wrong_hash(mock_get, tmp_path):
+    mock_response = MagicMock()
+    mock_response.iter_content = lambda chunk_size: [b"arquivo-adulterado"]
+    mock_response.__enter__.return_value = mock_response
+    mock_get.return_value = mock_response
+    final_file = tmp_path / "final_asset"
+
+    with patch("App.update_utils.subprocess.Popen") as mock_popen:
+        update_utils.download_and_replace("http://fake-url/x", str(final_file), "0" * 64)
+
+    mock_popen.assert_not_called()
+    assert not final_file.exists()
+
+@patch("App.update_utils.requests.get")
+def test_no_checksums_opens_release_page(mock_get, mock_version_file):
+    asset_name = update_utils.get_asset_name()
+    mock_response = MagicMock()
+    mock_response.json.return_value = {
+        "tag_name": "v2.0.0",
+        "assets": [{"name": asset_name, "browser_download_url": "http://fake-url/x"}],
+        "html_url": "http://fake-release-page"
+    }
+    mock_get.return_value = mock_response
+
+    with patch("App.update_utils.download_and_replace") as mock_download, \
+         patch("App.update_utils.webbrowser.open") as mock_open:
+        update_utils.check_for_updates(auto_download=True)
+
+    mock_download.assert_not_called()
+    mock_open.assert_called_once_with("http://fake-release-page")

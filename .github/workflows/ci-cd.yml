@@ -113,6 +113,10 @@ jobs:
     - name: Display downloaded files
       run: ls -R artifacts/
 
+    - name: Generate checksums
+      working-directory: artifacts
+      run: sha256sum BlocoDeNotas.exe BlocoDeNotas > SHA256SUMS
+
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v2
       with:
@@ -121,6 +125,7 @@ jobs:
         files: |
           artifacts/BlocoDeNotas.exe
           artifacts/BlocoDeNotas
+          artifacts/SHA256SUMS
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         
