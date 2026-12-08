@@ -6,6 +6,7 @@ import tempfile
 import webbrowser
 from packaging import version
 from pathlib import Path
+from PySide6.QtWidgets import QApplication, QMessageBox
 import platform
 import subprocess
 
@@ -26,6 +27,12 @@ def get_asset_name():
         return "BlocoDeNotas"
     else:
         raise Exception("Sistema operacional não suportado")
+
+def notify(message):
+    """Mostra o aviso na tela, pois o executável não tem console."""
+    print(message)
+    if QApplication.instance():
+        QMessageBox.warning(None, "Atualização", message)
 
 def get_expected_hash(assets, asset_name):
     """Retorna o SHA-256 publicado na release para o arquivo, ou None se não houver."""
@@ -91,7 +98,8 @@ def download_and_replace(url, asset_name, expected_hash):
 
     if digest.hexdigest() != expected_hash:
         os.remove(local_path)
-        print("Atualização recusada: o hash do arquivo não confere.")
+        notify("Atualização recusada: o arquivo baixado não confere com o publicado. "
+               "Nada foi executado.")
         return
 
     print(f"Atualização baixada para: {local_path}")
@@ -103,7 +111,7 @@ def download_and_replace(url, asset_name, expected_hash):
         subprocess.Popen([local_path])
     except Exception as e:
         # Mantém o editor aberto se a nova versão não iniciar
-        print(f"Erro ao iniciar a nova versão: {e}")
+        notify(f"Erro ao iniciar a nova versão: {e}")
         return
 
     sys.exit(0)

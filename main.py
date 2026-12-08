@@ -5,6 +5,7 @@ import App.update_utils as update_utils
 import sys
 
 if __name__ == "__main__":
+    app = QApplication(sys.argv)
     dev_mode = os.getenv("DEV_MODE", "True").lower() == "false"
 
     if dev_mode:
@@ -12,7 +13,6 @@ if __name__ == "__main__":
     else:
         update_utils.check_for_updates()
     
-    app = QApplication(sys.argv)
     main_window = NotePad()
     main_window.show()
     sys.exit(app.exec())
