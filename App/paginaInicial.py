@@ -5,6 +5,7 @@ from App.formatador import Formatador
 from App.texto_utils import FerramentasTexto
 from App.switch_theme import apply_theme
 from App.update_utils import check_for_updates
+from App.markdown_utils import (is_markdown_path, has_formatting, has_unsupported_formatting)
 import os
 
 class NotePad(QMainWindow):
@@ -15,6 +16,7 @@ class NotePad(QMainWindow):
         self.setGeometry(100, 100, 800, 600)
 
         self.file_paths = {}  
+        self.markdown_tabs = set()  # abas cujo conteúdo é salvo como Markdown
         self.default_font = QFont("Arial", 12) 
         self.auto_save_enabled = True
         
@@ -199,7 +201,7 @@ class NotePad(QMainWindow):
         return current_widget
 
     def open_file(self):
-        file_path, _ = QFileDialog.getOpenFileName(self, "Abrir Arquivo", "", "Arquivos de Texto (*.txt);;Todos os Arquivos (*)")
+        file_path, _ = QFileDialog.getOpenFileName(self, "Abrir Arquivo", "", "Texto e Markdown (*.txt *.md);;Todos os Arquivos (*)")
         if file_path:
             try:
                 with open(file_path, "r", encoding="utf-8") as file:
@@ -212,7 +214,13 @@ class NotePad(QMainWindow):
                     self.tab_widget.setCurrentIndex(self.tab_widget.count() - 1)
                 
                 current_tab = self.get_current_tab()
-                current_tab.setPlainText(content)
+                if is_markdown_path(file_path):
+                    current_tab.setMarkdown(content)
+                    self.markdown_tabs.add(current_tab)
+                else:
+                    current_tab.setPlainText(content)
+                    self.markdown_tabs.discard(current_tab)
+                current_tab.document().setModified(False)
                 self.file_paths[current_tab] = file_path
                 self.tab_widget.setTabText(self.tab_widget.currentIndex(), os.path.basename(file_path))
             except Exception as e:
@@ -260,6 +268,7 @@ class NotePad(QMainWindow):
         if self.confirm_close(current_tab):
             self.tab_widget.removeTab(current_index)
             del self.file_paths[current_tab]
+            self.markdown_tabs.discard(current_tab)
 
     def closeEvent(self, event):
         """Pergunta sobre cada aba não salva antes de fechar a janela."""
@@ -273,26 +282,85 @@ class NotePad(QMainWindow):
         current_tab = self.get_current_tab()
         file_path = self.file_paths.get(current_tab)
         if file_path:
-            try:
-                content = current_tab.toPlainText()
-                with open(file_path, "w", encoding="utf-8") as file:
-                    file.write(content)
-                current_tab.document().setModified(False)
-                self.status_label.setText("Salvo")
-                return True
-            except Exception as e:
-                QMessageBox.critical(self, "Erro", f"Não foi possível salvar o arquivo: {e}")
-                return False
+            return self.write_tab(current_tab, file_path)
         return self.save_as()
 
     def save_as(self):
         current_tab = self.get_current_tab()
-        file_path, _ = QFileDialog.getSaveFileName(self, "Salvar Como", "", "Arquivos de Texto (*.txt);;Todos os Arquivos (*)")
+        filters = ["Arquivos de Texto (*.txt)", "Markdown (*.md)", "Todos os Arquivos (*)"]
+        if has_formatting(current_tab.document()):
+            filters.insert(0, filters.pop(1))
+        file_path, _ = QFileDialog.getSaveFileName(self, "Salvar Como", "", ";;".join(filters))
         if file_path:
-            self.file_paths[current_tab] = file_path
-            self.tab_widget.setTabText(self.tab_widget.currentIndex(), os.path.basename(file_path))
-            return self.save_file()
+            return self.write_tab(current_tab, file_path)
         return False
+
+    def write_tab(self, tab, file_path):
+        """Salva a aba, avisando antes se a formatação pedir Markdown ou for perdida."""
+        document = tab.document()
+        formatted = has_formatting(document)
+        unsupported = has_unsupported_formatting(document)
+        markdown = is_markdown_path(file_path)
+
+        if formatted and not markdown:
+            target = os.path.splitext(file_path)[0] + ".md"
+            answer = self.ask_markdown(target, unsupported, allow_plain=True)
+            if answer == QMessageBox.Cancel:
+                return False
+            if answer == QMessageBox.Yes:
+                if os.path.exists(target) and not self.confirm_overwrite(target):
+                    return False
+                file_path, markdown = target, True
+        elif markdown and unsupported:
+            if self.ask_markdown(file_path, True, allow_plain=False) != QMessageBox.Yes:
+                return False
+
+        use_markdown = markdown and (formatted or tab in self.markdown_tabs)
+        try:
+            self.write_content(tab, file_path, use_markdown)
+        except Exception as e:
+            QMessageBox.critical(self, "Erro", f"Não foi possível salvar o arquivo: {e}")
+            return False
+
+        self.file_paths[tab] = file_path
+        if use_markdown:
+            self.markdown_tabs.add(tab)
+        else:
+            self.markdown_tabs.discard(tab)
+        self.tab_widget.setTabText(self.tab_widget.indexOf(tab), os.path.basename(file_path))
+        document.setModified(False)
+        self.status_label.setText("Salvo")
+        return True
+
+    def write_content(self, tab, file_path, use_markdown):
+        content = tab.toMarkdown() if use_markdown else tab.toPlainText()
+        with open(file_path, "w", encoding="utf-8") as file:
+            file.write(content)
+
+    def ask_markdown(self, target, unsupported, allow_plain):
+        msg_box = QMessageBox(self)
+        msg_box.setWindowTitle("Salvar com formatação")
+        msg_box.setIcon(QMessageBox.Warning)
+        text = f"O texto tem formatação e será salvo em Markdown como '{os.path.basename(target)}'."
+        if unsupported:
+            text += "\n\nCores, fontes e tamanhos não são preservados em Markdown."
+        msg_box.setText(text)
+        buttons = QMessageBox.Yes | QMessageBox.Cancel
+        if allow_plain:
+            buttons |= QMessageBox.No
+        msg_box.setStandardButtons(buttons)
+        msg_box.button(QMessageBox.Yes).setText("Salvar como .md")
+        msg_box.button(QMessageBox.Cancel).setText("Cancelar")
+        if allow_plain:
+            msg_box.button(QMessageBox.No).setText("Salvar só o texto")
+        msg_box.setDefaultButton(QMessageBox.Yes)
+        return msg_box.exec()
+
+    def confirm_overwrite(self, path):
+        answer = QMessageBox.question(
+            self, "Substituir arquivo", f"'{os.path.basename(path)}' já existe. Substituir?",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        return answer == QMessageBox.Yes
 
 
     # métodos de edição(Editar)
@@ -326,14 +394,20 @@ class NotePad(QMainWindow):
         for i in range(self.tab_widget.count()):
             text_edit = self.tab_widget.widget(i)
             file_path = self.file_paths.get(text_edit)
-            if file_path:
+            document = text_edit.document()
+            if file_path and document.isModified():
+                markdown = is_markdown_path(file_path)
+                formatted = has_formatting(document)
+                use_markdown = markdown and (formatted or text_edit in self.markdown_tabs)
                 try:
-                    content = text_edit.toPlainText()
-                    with open(file_path, "w", encoding="utf-8") as file:
-                        file.write(content)
-                    text_edit.document().setModified(False)
+                    self.write_content(text_edit, file_path, use_markdown)
                 except Exception as e:
                     QMessageBox.critical(self, "Erro", f"Erro ao salvar automaticamente: {e}")
+                    continue
+                # Se algo da formatação ficou de fora, a aba continua pendente
+                lost = has_unsupported_formatting(document) if use_markdown else formatted
+                if not lost:
+                    document.setModified(False)
 
     def toggle_bold(self):
         current_tab = self.get_current_tab()
