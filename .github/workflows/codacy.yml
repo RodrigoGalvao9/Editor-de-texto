@@ -54,6 +54,21 @@ jobs:
           # This will handover control about PR rejection to the GitHub side
           max-allowed-issues: 2147483647
 
+      # O GitHub recusa análises repetidas na mesma categoria, então cada uma recebe um id próprio
+      - name: Separate SARIF runs by category
+        run: |
+          jq '.runs |= (
+            reduce .[] as $run ({seen: {}, out: []};
+              ($run.tool.driver.name | ascii_downcase | gsub("[^a-z0-9]+"; "-")) as $tool
+              | ((.seen[$tool] // 0) + 1) as $n
+              | .seen[$tool] = $n
+              | .out += [$run | .automationDetails.id =
+                  "codacy/\($tool)\(if $n > 1 then "-\($n)" else "" end)/"]
+            ) | .out
+          )' results.sarif > results.tmp
+          mv results.tmp results.sarif
+          jq -r '.runs[].automationDetails.id' results.sarif
+
       # Upload the SARIF file generated in the previous step
       - name: Upload SARIF results file
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
