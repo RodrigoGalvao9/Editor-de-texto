@@ -10,10 +10,10 @@ def apply_theme(theme: str):
         return
 
     # Caminho do arquivo de estilo baseado no nome do tema
-    style_path = Path(f"App/style/{theme}.qss")
+    style_path = Path(__file__).parent / "style" / f"{theme}.qss"
 
     if style_path.exists():
-        stylesheet = style_path.read_text()
+        stylesheet = style_path.read_text(encoding="utf-8")
         app.setStyleSheet(stylesheet)
         print(f"Tema aplicado: {theme}")
     else:
