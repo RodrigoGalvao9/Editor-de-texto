@@ -205,8 +205,11 @@ class NotePad(QMainWindow):
                 with open(file_path, "r", encoding="utf-8") as file:
                     content = file.read()
                     
-                if self.tab_widget.count() == 0:
+                # Só reaproveita a aba atual se ela estiver sem uso, para não apagar texto
+                tab = self.get_current_tab()
+                if tab is None or self.file_paths.get(tab) or tab.toPlainText():
                     self.new_tab()
+                    self.tab_widget.setCurrentIndex(self.tab_widget.count() - 1)
                 
                 current_tab = self.get_current_tab()
                 current_tab.setPlainText(content)
@@ -215,35 +218,56 @@ class NotePad(QMainWindow):
             except Exception as e:
                 QMessageBox.critical(self, "Erro", f"Não foi possível abrir o arquivo: {e}")
 
+    def has_unsaved_changes(self, tab):
+        if not tab.document().isModified():
+            return False
+        # Uma aba nova e vazia não tem nada a perder
+        return bool(self.file_paths.get(tab) or tab.toPlainText())
+
+    def confirm_close(self, tab):
+        """Retorna True se a aba pode ser fechada sem perder texto por engano."""
+        if not self.has_unsaved_changes(tab):
+            return True
+
+        # Mostra a aba sobre a qual a pergunta é feita
+        self.tab_widget.setCurrentWidget(tab)
+        name = self.tab_widget.tabText(self.tab_widget.indexOf(tab))
+        answer = self.ask_save(name)
+
+        if answer == QMessageBox.Save:
+            # Se salvar falhar ou for cancelado, a aba continua aberta
+            return self.save_file()
+        return answer == QMessageBox.Discard
+
+    def ask_save(self, name):
+        msg_box = QMessageBox(self)
+        msg_box.setWindowTitle("Fechar Aba")
+        msg_box.setText(f"Deseja salvar as alterações em '{name}' antes de fechar?")
+        msg_box.setIcon(QMessageBox.Question)
+        msg_box.setStandardButtons(QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel)
+        msg_box.button(QMessageBox.Save).setText("Salvar")
+        msg_box.button(QMessageBox.Discard).setText("Não salvar")
+        msg_box.button(QMessageBox.Cancel).setText("Cancelar")
+        msg_box.setDefaultButton(QMessageBox.Save)
+        return msg_box.exec()
+
     def close_tab(self):
         current_index = self.tab_widget.currentIndex()
-        if current_index != -1:
-            current_tab = self.tab_widget.widget(current_index)
-            file_path = self.file_paths.get(current_tab)
-            
-            if not file_path:
-                self.tab_widget.removeTab(current_index)
-                del self.file_paths[current_tab]
-                return
+        if current_index == -1:
+            return
 
-            msg_box = QMessageBox(self)  
-            msg_box.setWindowTitle("Fechar Aba")
-            msg_box.setText("Deseja salvar as alterações antes de fechar?")
-            msg_box.setIcon(QMessageBox.Question)
-
-            btn_yes = msg_box.addButton("Sim", QMessageBox.YesRole)
-            btn_no = msg_box.addButton("Não", QMessageBox.NoRole)
-            btn_cancel = msg_box.addButton("Cancelar", QMessageBox.RejectRole)
-
-            msg_box.exec_()
-
-            if msg_box.clickedButton() == btn_yes:
-                self.save_file()
-            elif msg_box.clickedButton() == btn_cancel:
-                return 
-
+        current_tab = self.tab_widget.widget(current_index)
+        if self.confirm_close(current_tab):
             self.tab_widget.removeTab(current_index)
             del self.file_paths[current_tab]
+
+    def closeEvent(self, event):
+        """Pergunta sobre cada aba não salva antes de fechar a janela."""
+        for i in range(self.tab_widget.count()):
+            if not self.confirm_close(self.tab_widget.widget(i)):
+                event.ignore()
+                return
+        event.accept()
 
     def save_file(self):
         current_tab = self.get_current_tab()
@@ -253,11 +277,13 @@ class NotePad(QMainWindow):
                 content = current_tab.toPlainText()
                 with open(file_path, "w", encoding="utf-8") as file:
                     file.write(content)
+                current_tab.document().setModified(False)
                 self.status_label.setText("Salvo")
+                return True
             except Exception as e:
                 QMessageBox.critical(self, "Erro", f"Não foi possível salvar o arquivo: {e}")
-        else:
-            self.save_as()
+                return False
+        return self.save_as()
 
     def save_as(self):
         current_tab = self.get_current_tab()
@@ -265,7 +291,8 @@ class NotePad(QMainWindow):
         if file_path:
             self.file_paths[current_tab] = file_path
             self.tab_widget.setTabText(self.tab_widget.currentIndex(), os.path.basename(file_path))
-            self.save_file()
+            return self.save_file()
+        return False
 
 
     # métodos de edição(Editar)
@@ -304,6 +331,7 @@ class NotePad(QMainWindow):
                     content = text_edit.toPlainText()
                     with open(file_path, "w", encoding="utf-8") as file:
                         file.write(content)
+                    text_edit.document().setModified(False)
                 except Exception as e:
                     QMessageBox.critical(self, "Erro", f"Erro ao salvar automaticamente: {e}")
 
@@ -348,15 +376,23 @@ class NotePad(QMainWindow):
         formatador.change_font_family(font_family)
 
     # Métodos de utilidade de texto(Ferramentas)
+    def run_keeping_saved_state(self, tab, action):
+        """Destaques não contam como alteração: só mudança no texto conta."""
+        document = tab.document()
+        text, modified = tab.toPlainText(), document.isModified()
+        action()
+        if tab.toPlainText() == text:
+            document.setModified(modified)
+
     def check_spelling(self):
         current_tab = self.get_current_tab()
         ferramentas = FerramentasTexto(current_tab)
-        ferramentas.check_spelling()
+        self.run_keeping_saved_state(current_tab, ferramentas.check_spelling)
 
     def search_and_replace(self):
         current_tab = self.get_current_tab()
         ferramentas = FerramentasTexto(current_tab)
-        ferramentas.search_and_replace()
+        self.run_keeping_saved_state(current_tab, ferramentas.search_and_replace)
 
     def check_for_updates(self):
         try:
