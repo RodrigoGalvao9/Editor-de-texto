@@ -124,9 +124,11 @@ def test_download_rejects_wrong_hash(mock_get, tmp_path):
     mock_get.return_value = mock_response
     final_file = tmp_path / "final_asset"
 
-    with patch("App.update_utils.subprocess.Popen") as mock_popen:
+    with patch("App.update_utils.subprocess.Popen") as mock_popen, \
+         patch("App.update_utils.notify") as mock_notify:
         update_utils.download_and_replace("http://fake-url/x", str(final_file), "0" * 64)
 
+    mock_notify.assert_called_once()
     mock_popen.assert_not_called()
     assert not final_file.exists()
 

@@ -84,3 +84,12 @@ def test_spell_check_does_not_mark_as_changed(editor):
     tab.setPlainText("palavrra errada")
     editor.check_spelling()
     assert not tab.document().isModified()
+
+
+def test_spell_check_keeps_formatting(editor):
+    tab = type_text(editor, "palavrra")
+    tab.selectAll()
+    editor.toggle_bold()
+    editor.check_spelling()
+    assert "**palavrra**" in tab.toMarkdown()
+    assert tab.extraSelections()

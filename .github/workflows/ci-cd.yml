@@ -43,7 +43,7 @@ jobs:
       run: |
         pip install pyinstaller
         python -c "import spellchecker; import os; print(f'{os.path.dirname(spellchecker.__file__)}/resources/pt.json.gz:spellchecker/resources')" > resource_paths.txt
-        pyinstaller --onefile --noconsole --name "BlocoDeNotas.exe" --add-data "$(cat resource_paths.txt)" --add-data "App/version.txt:App" --exclude-module tests main.py
+        pyinstaller --onefile --noconsole --name "BlocoDeNotas.exe" --add-data "$(cat resource_paths.txt)" --add-data "App/version.txt:App" --add-data "App/style:App/style" --exclude-module tests main.py
 
     - name: Upload a Build Artifact
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -86,7 +86,7 @@ jobs:
       run: |
         pip install pyinstaller
         python -c "import spellchecker; import os; print(f'{os.path.dirname(spellchecker.__file__)}/resources/pt.json.gz:spellchecker/resources')" > resource_paths.txt
-        pyinstaller --onefile --noconsole --name "BlocoDeNotas" --add-data "$(cat resource_paths.txt)" --add-data "App/version.txt:App" --exclude-module tests main.py
+        pyinstaller --onefile --noconsole --name "BlocoDeNotas" --add-data "$(cat resource_paths.txt)" --add-data "App/version.txt:App" --add-data "App/style:App/style" --exclude-module tests main.py
 
     - name: Upload a Build Artifact
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

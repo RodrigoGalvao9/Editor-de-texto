@@ -1,6 +1,6 @@
 from PySide6.QtGui import QTextCursor, QTextDocument, QTextCharFormat
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QLineEdit, QHBoxLayout, QPushButton
+from PySide6.QtWidgets import QTextEdit, QDialog, QVBoxLayout, QLabel, QLineEdit, QHBoxLayout, QPushButton
 from spellchecker import SpellChecker
 
 class FerramentasTexto:
@@ -18,25 +18,30 @@ class FerramentasTexto:
         words = text.split()
         misspelled = self.spell_checker.unknown(words)
 
-        # Limpa formatação anterior
-        cursor.beginEditBlock()
-        cursor.setCharFormat(QTextCharFormat())
-        cursor.endEditBlock()
+        # Os destaques são só visuais: não alteram o texto nem a formatação
+        selections = []
+        highlight = QTextCharFormat()
+        highlight.setUnderlineStyle(QTextCharFormat.SingleUnderline)
+        highlight.setUnderlineColor(Qt.red)
+        flags = QTextDocument.FindCaseSensitively | QTextDocument.FindWholeWords
 
         for word in misspelled:
             # Cria um novo cursor para busca
-            highlight_cursor = QTextCursor(document)
-            flags = QTextDocument.FindCaseSensitively | QTextDocument.FindWholeWords
+            found = QTextCursor(document)
 
             while True:
-                highlight_cursor = document.find(word, highlight_cursor, flags)
-                if highlight_cursor.isNull():
+                found = document.find(word, found, flags)
+                if found.isNull():
                     break
+                selections.append(self._selection(found, highlight))
 
-                format = QTextCharFormat()
-                format.setUnderlineStyle(QTextCharFormat.SingleUnderline)
-                format.setUnderlineColor(Qt.red)
-                highlight_cursor.mergeCharFormat(format)
+        self.text_edit.setExtraSelections(selections)
+
+    def _selection(self, cursor, char_format):
+        selection = QTextEdit.ExtraSelection()
+        selection.cursor = cursor
+        selection.format = char_format
+        return selection
 
     def search_text(self, query, replace_with=None):
         """Pesquisa e, opcionalmente, substitui texto no QTextEdit."""
@@ -45,6 +50,10 @@ class FerramentasTexto:
         cursor.movePosition(QTextCursor.Start) 
 
         flags = QTextDocument.FindCaseSensitively | QTextDocument.FindWholeWords
+
+        selections = []
+        highlight_format = QTextCharFormat()
+        highlight_format.setBackground(Qt.yellow)
 
         while True:
             found_cursor = document.find(query, cursor, flags)
@@ -57,11 +66,11 @@ class FerramentasTexto:
                 found_cursor.insertText(replace_with)
             else:
                 # Realça o texto encontrado
-                highlight_format = QTextCharFormat()
-                highlight_format.setBackground(Qt.yellow)
-                found_cursor.mergeCharFormat(highlight_format)
+                selections.append(self._selection(found_cursor, highlight_format))
 
             cursor = found_cursor
+
+        self.text_edit.setExtraSelections(selections)
 
     def search_and_replace(self):
         """Caixa de diálogo para pesquisar e substituir texto."""
