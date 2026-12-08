@@ -1,10 +1,12 @@
 import hashlib
-import pytest
-from unittest.mock import patch, MagicMock
-import App.update_utils as update_utils
-import sys
-import os
 import platform
+import sys
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+from App import update_utils
+
 
 @pytest.fixture
 def mock_version_file(tmp_path, monkeypatch):
@@ -19,7 +21,7 @@ def test_check_for_updates_new_version(mock_get, mock_version_file):
     if system == "Windows":
         expected_asset = "BlocoDeNotas.exe"
     else:
-        expected_asset = "BlocoDeNotas"  
+        expected_asset = "BlocoDeNotas"
 
     mock_response = MagicMock()
     mock_response.json.return_value = {

@@ -1,8 +1,10 @@
 import os
-from PySide6.QtWidgets import QApplication
-from App.paginaInicial import NotePad
-import App.update_utils as update_utils
 import sys
+
+from PySide6.QtWidgets import QApplication
+
+from App import update_utils
+from App.paginaInicial import NotePad
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
@@ -12,7 +14,7 @@ if __name__ == "__main__":
         print("Modo de desenvolvimento ativado. Logs serão exibidos no terminal.")
     else:
         update_utils.check_for_updates()
-    
+
     main_window = NotePad()
     main_window.show()
     sys.exit(app.exec())

@@ -1,6 +1,8 @@
 import pytest
-from PySide6.QtWidgets import QApplication, QFileDialog
+from PySide6.QtWidgets import QFileDialog
+
 from App.paginaInicial import NotePad
+
 
 @pytest.fixture
 def notepad_app(qtbot):

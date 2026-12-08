@@ -1,7 +1,9 @@
 # App/style/theme.py
 
-from PySide6.QtWidgets import QApplication
 from pathlib import Path
+
+from PySide6.QtWidgets import QApplication
+
 
 def apply_theme(theme: str):
     app = QApplication.instance()
