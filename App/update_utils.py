@@ -1,14 +1,16 @@
 import hashlib
-import requests
 import os
+import platform
+import subprocess
 import sys
 import tempfile
 import webbrowser
-from packaging import version
 from pathlib import Path
+
+import requests
+from packaging import version
 from PySide6.QtWidgets import QApplication, QMessageBox
-import platform
-import subprocess
+
 
 def get_local_version():
     version_file = Path(__file__).parent / "version.txt"

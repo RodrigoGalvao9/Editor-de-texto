@@ -1,7 +1,16 @@
-from PySide6.QtGui import QTextCursor, QTextDocument, QTextCharFormat
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QTextEdit, QDialog, QVBoxLayout, QLabel, QLineEdit, QHBoxLayout, QPushButton
+from PySide6.QtGui import QTextCharFormat, QTextCursor, QTextDocument
+from PySide6.QtWidgets import (
+    QDialog,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QTextEdit,
+    QVBoxLayout,
+)
 from spellchecker import SpellChecker
+
 
 class FerramentasTexto:
     def __init__(self, text_edit):
@@ -47,7 +56,7 @@ class FerramentasTexto:
         """Pesquisa e, opcionalmente, substitui texto no QTextEdit."""
         document = self.text_edit.document()
         cursor = self.text_edit.textCursor()
-        cursor.movePosition(QTextCursor.Start) 
+        cursor.movePosition(QTextCursor.Start)
 
         flags = QTextDocument.FindCaseSensitively | QTextDocument.FindWholeWords
 
@@ -61,7 +70,7 @@ class FerramentasTexto:
             if found_cursor.isNull():
                 break
 
-            self.text_edit.setTextCursor(found_cursor) 
+            self.text_edit.setTextCursor(found_cursor)
             if replace_with:
                 found_cursor.insertText(replace_with)
             else:

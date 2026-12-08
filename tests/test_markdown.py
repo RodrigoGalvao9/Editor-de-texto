@@ -1,6 +1,7 @@
 import pytest
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QFileDialog, QMessageBox
+
 from App.paginaInicial import NotePad
 
 

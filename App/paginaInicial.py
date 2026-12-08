@@ -1,12 +1,30 @@
-from PySide6.QtWidgets import ( QMainWindow, QVBoxLayout, QHBoxLayout, QTextEdit, QPushButton, QLabel, QTabWidget, QFileDialog, QMessageBox, QMenuBar, QApplication)
-from PySide6.QtGui import QFont, QKeySequence, QAction  
-from PySide6.QtCore import QTimer
-from App.formatador import Formatador
-from App.texto_utils import FerramentasTexto
-from App.switch_theme import apply_theme
-from App.update_utils import check_for_updates
-from App.markdown_utils import (is_markdown_path, has_formatting, has_unsupported_formatting)
 import os
+
+from PySide6.QtCore import QTimer
+from PySide6.QtGui import QAction, QFont, QKeySequence
+from PySide6.QtWidgets import (
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QMenuBar,
+    QMessageBox,
+    QPushButton,
+    QTabWidget,
+    QTextEdit,
+    QVBoxLayout,
+)
+
+from App.formatador import Formatador
+from App.markdown_utils import (
+    has_formatting,
+    has_unsupported_formatting,
+    is_markdown_path,
+)
+from App.switch_theme import apply_theme
+from App.texto_utils import FerramentasTexto
+from App.update_utils import check_for_updates
+
 
 class NotePad(QMainWindow):
     def __init__(self):
@@ -15,12 +33,12 @@ class NotePad(QMainWindow):
         self.setWindowTitle("Editor de Texto")
         self.setGeometry(100, 100, 800, 600)
 
-        self.file_paths = {}  
+        self.file_paths = {}
         self.markdown_tabs = set()  # abas cujo conteúdo é salvo como Markdown
-        self.default_font = QFont("Arial", 12) 
+        self.default_font = QFont("Arial", 12)
         self.auto_save_enabled = True
-        
-        self.default_theme = "dark"  
+
+        self.default_theme = "dark"
 
         self.init_ui()
         self.apply_default_theme()
@@ -82,7 +100,7 @@ class NotePad(QMainWindow):
         save_as_action.setShortcut(QKeySequence("Ctrl+Shift+S"))
         save_as_action.triggered.connect(self.save_as)
         file_menu.addAction(save_as_action)
-        
+
         save_as_action = QAction("Fechar Aba", self)
         save_as_action.setShortcut(QKeySequence("Ctrl+Q"))
         save_as_action.triggered.connect(self.close_tab)
@@ -165,7 +183,7 @@ class NotePad(QMainWindow):
         search_action.setShortcut(QKeySequence("Ctrl+F"))
         search_action.triggered.connect(self.search_and_replace)
         tools_menu.addAction(search_action)
-        
+
         check_update_action = QAction("Verificar Atualizações", self)
         check_update_action.triggered.connect(self.check_for_updates)
         tools_menu.addAction(check_update_action)
@@ -185,7 +203,7 @@ class NotePad(QMainWindow):
             action = QAction(label, self)
             action.triggered.connect(lambda checked, theme=theme_key: apply_theme(theme))
             theme_menu.addAction(action)
-            
+
     def apply_default_theme(self):
         apply_theme(self.default_theme)
 
@@ -206,13 +224,13 @@ class NotePad(QMainWindow):
             try:
                 with open(file_path, "r", encoding="utf-8") as file:
                     content = file.read()
-                    
+
                 # Só reaproveita a aba atual se ela estiver sem uso, para não apagar texto
                 tab = self.get_current_tab()
                 if tab is None or self.file_paths.get(tab) or tab.toPlainText():
                     self.new_tab()
                     self.tab_widget.setCurrentIndex(self.tab_widget.count() - 1)
-                
+
                 current_tab = self.get_current_tab()
                 if is_markdown_path(file_path):
                     current_tab.setMarkdown(content)
@@ -371,7 +389,7 @@ class NotePad(QMainWindow):
     def redo(self):
         current_tab = self.get_current_tab()
         current_tab.redo()
-    
+
     # métodos de formatação(Formatação)
     def toggle_auto_save(self):
         self.auto_save_enabled = not self.auto_save_enabled

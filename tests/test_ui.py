@@ -1,6 +1,8 @@
 import pytest
-from PySide6.QtWidgets import QApplication, QMenu
+from PySide6.QtWidgets import QMenu
+
 from App.paginaInicial import NotePad
+
 
 @pytest.fixture
 def app(qtbot):

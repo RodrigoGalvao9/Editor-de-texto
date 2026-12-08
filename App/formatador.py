@@ -1,5 +1,6 @@
-from PySide6.QtGui import QTextCursor, QFont, QTextCharFormat, QTextBlockFormat
+from PySide6.QtGui import QFont, QTextBlockFormat, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import QColorDialog
+
 
 class Formatador:
     def __init__(self, text_edit):

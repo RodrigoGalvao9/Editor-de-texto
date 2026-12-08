@@ -1,8 +1,11 @@
-import pytest
 from unittest.mock import patch
-from PySide6.QtGui import QTextCursor, QColor
-from PySide6.QtWidgets import QTextEdit, QColorDialog
+
+import pytest
+from PySide6.QtGui import QColor, QTextCursor
+from PySide6.QtWidgets import QColorDialog, QTextEdit
+
 from App.formatador import Formatador
+
 
 @pytest.fixture
 def text_edit():
@@ -22,10 +25,10 @@ def test_toggle_bold(formatter, text_edit):
     select_word(text_edit)
 
     formatter.toggle_bold()
-    assert text_edit.textCursor().charFormat().fontWeight() == 700  
+    assert text_edit.textCursor().charFormat().fontWeight() == 700
 
     formatter.toggle_bold()
-    assert text_edit.textCursor().charFormat().fontWeight() == 400  
+    assert text_edit.textCursor().charFormat().fontWeight() == 400
 
 def test_toggle_italic(formatter, text_edit):
     text_edit.setText("Texto de teste")
@@ -61,8 +64,8 @@ def test_decrease_font_size(formatter, text_edit):
     text_edit.setText("Texto de teste")
     select_word(text_edit)
 
-    formatter.increase_font_size() 
-    formatter.decrease_font_size()  
+    formatter.increase_font_size()
+    formatter.decrease_font_size()
     assert text_edit.textCursor().charFormat().fontPointSize() == 12
 
 def test_change_text_color(formatter, text_edit):
@@ -71,7 +74,7 @@ def test_change_text_color(formatter, text_edit):
 
     with patch.object(QColorDialog, 'getColor', return_value=QColor("#FF0000")):
         formatter.change_text_color()
-    
+
     color = text_edit.textCursor().charFormat().foreground().color().name()
     assert color == "#ff0000"
 
@@ -95,7 +98,7 @@ def test_reset_formatting(formatter, text_edit):
 
 def test_font_change(formatter, text_edit):
     text_edit.setText("Texto de teste")
-    select_word(text_edit)  
+    select_word(text_edit)
 
     font_families = ["Arial", "Times New Roman", "Courier New"]
 
@@ -104,5 +107,3 @@ def test_font_change(formatter, text_edit):
         cursor = text_edit.textCursor()
         current_family = cursor.charFormat().fontFamilies()
         assert current_family[0] == family, f"Esperado: {family}, mas foi: {current_family}"
-
-    
