@@ -3,8 +3,8 @@
 root:
   - changed-files:
       - any-glob-to-any-file:
-          - '/*'
-          - '/.*'
+          - '*'
+          - '.*'
 
 # Add 'AnyChange' label to any changes within the entire repository
 AnyChange:
@@ -21,12 +21,12 @@ documentation:
           - 'docs/*'
           - 'guides/*'
 
-# Add 'source' label to any change to src files within the source dir EXCEPT for the docs sub-folder
+# Add 'source' label to any change in the application code
 source:
   - changed-files:
       - any-glob-to-any-file:
-          - 'src/**/*'
-          - '!src/docs/*'
+          - 'App/**'
+          - 'main.py'
 
 # Add 'feature' label to any PR where the head branch name starts with feature
 feature:

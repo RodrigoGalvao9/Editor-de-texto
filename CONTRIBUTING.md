@@ -100,6 +100,10 @@ No corpo, ele deve dizer: `Isso reverte o commit <hash> .`, onde o hash é o SHA
     ```
     ou o equivalente para o projeto.
 
+## Versionamento
+
+Veja como numerar e publicar versões em [docs/versionamento.md](docs/versionamento.md).
+
 ## Notas Adicionais
 
 - Respeite o código de conduta do projeto.
