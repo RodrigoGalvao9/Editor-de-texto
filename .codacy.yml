@@ -1,0 +1,23 @@
+---
+engines:
+  # Pylint antigo e Prospector repetem os alertas do PylintPython3
+  pylint:
+    exclude_paths:
+      - "**/*.py"
+  prospector:
+    exclude_paths:
+      - "**/*.py"
+  # Testes usam assert de propósito
+  bandit:
+    exclude_paths:
+      - "tests/**"
+  # Modelos de issue e de PR não precisam seguir o estilo de documentação
+  markdownlint:
+    exclude_paths:
+      - ".github/**"
+  remark-lint:
+    exclude_paths:
+      - ".github/**"
+exclude_paths:
+  # Gerado a partir do index.scss
+  - "pages/index.css"
