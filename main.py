@@ -1,3 +1,4 @@
+"""Ponto de entrada do editor de texto."""
 import os
 import sys
 

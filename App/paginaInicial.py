@@ -1,3 +1,4 @@
+"""Janela principal do editor: abas, menus, arquivos e auto-save."""
 import os
 
 from PySide6.QtCore import QTimer
@@ -27,6 +28,7 @@ from App.update_utils import check_for_updates
 
 
 class NotePad(QMainWindow):
+    """Janela principal, com uma aba por documento."""
     def __init__(self):
         super().__init__()
 
@@ -46,6 +48,7 @@ class NotePad(QMainWindow):
 
     def init_ui(self):
         # Layout principal
+        """Monta as abas, a barra inferior e o menu."""
         central_widget = QVBoxLayout()
         container = self.centralWidget()
         if not container:
@@ -75,6 +78,7 @@ class NotePad(QMainWindow):
         self.init_menu()
 
     def init_menu(self):
+        """Cria os menus e seus atalhos."""
         menu_bar = QMenuBar(self)
         self.setMenuBar(menu_bar)
 
@@ -205,21 +209,26 @@ class NotePad(QMainWindow):
             theme_menu.addAction(action)
 
     def apply_default_theme(self):
+        """Aplica o tema padrão."""
         apply_theme(self.default_theme)
 
     # métodos de manipulação de abas(Arquivo)
     def new_tab(self):
+        """Abre uma aba vazia, ainda sem arquivo associado."""
         text_edit = QTextEdit()
         text_edit.setFont(self.default_font)
         self.tab_widget.addTab(text_edit, "Nova Aba")
         self.file_paths[text_edit] = None
 
     def get_current_tab(self):
+        """Retorna o editor da aba atual, ou None se não houver abas."""
         current_widget = self.tab_widget.currentWidget()
         return current_widget
 
     def open_file(self):
-        file_path, _ = QFileDialog.getOpenFileName(self, "Abrir Arquivo", "", "Texto e Markdown (*.txt *.md);;Todos os Arquivos (*)")
+        """Abre um arquivo escolhido pelo usuário, sem apagar texto de abas em uso."""
+        file_path, _ = QFileDialog.getOpenFileName(
+            self, "Abrir Arquivo", "", "Texto e Markdown (*.txt *.md);;Todos os Arquivos (*)")
         if file_path:
             try:
                 with open(file_path, "r", encoding="utf-8") as file:
@@ -240,11 +249,13 @@ class NotePad(QMainWindow):
                     self.markdown_tabs.discard(current_tab)
                 current_tab.document().setModified(False)
                 self.file_paths[current_tab] = file_path
-                self.tab_widget.setTabText(self.tab_widget.currentIndex(), os.path.basename(file_path))
+                self.tab_widget.setTabText(
+                    self.tab_widget.currentIndex(), os.path.basename(file_path))
             except Exception as e:
                 QMessageBox.critical(self, "Erro", f"Não foi possível abrir o arquivo: {e}")
 
     def has_unsaved_changes(self, tab):
+        """Indica se a aba tem alterações que seriam perdidas."""
         if not tab.document().isModified():
             return False
         # Uma aba nova e vazia não tem nada a perder
@@ -266,6 +277,7 @@ class NotePad(QMainWindow):
         return answer == QMessageBox.Discard
 
     def ask_save(self, name):
+        """Pergunta se as alterações da aba devem ser salvas."""
         msg_box = QMessageBox(self)
         msg_box.setWindowTitle("Fechar Aba")
         msg_box.setText(f"Deseja salvar as alterações em '{name}' antes de fechar?")
@@ -278,6 +290,7 @@ class NotePad(QMainWindow):
         return msg_box.exec()
 
     def close_tab(self):
+        """Fecha a aba atual, após confirmação se necessário."""
         current_index = self.tab_widget.currentIndex()
         if current_index == -1:
             return
@@ -297,6 +310,7 @@ class NotePad(QMainWindow):
         event.accept()
 
     def save_file(self):
+        """Salva a aba atual, pedindo um caminho se ela ainda não tiver um."""
         current_tab = self.get_current_tab()
         file_path = self.file_paths.get(current_tab)
         if file_path:
@@ -304,6 +318,7 @@ class NotePad(QMainWindow):
         return self.save_as()
 
     def save_as(self):
+        """Salva a aba atual no caminho escolhido pelo usuário."""
         current_tab = self.get_current_tab()
         filters = ["Arquivos de Texto (*.txt)", "Markdown (*.md)", "Todos os Arquivos (*)"]
         if has_formatting(current_tab.document()):
@@ -351,11 +366,13 @@ class NotePad(QMainWindow):
         return True
 
     def write_content(self, tab, file_path, use_markdown):
+        """Grava o conteúdo da aba como Markdown ou texto puro."""
         content = tab.toMarkdown() if use_markdown else tab.toPlainText()
         with open(file_path, "w", encoding="utf-8") as file:
             file.write(content)
 
     def ask_markdown(self, target, unsupported, allow_plain):
+        """Avisa que o salvamento usará Markdown e retorna a opção escolhida."""
         msg_box = QMessageBox(self)
         msg_box.setWindowTitle("Salvar com formatação")
         msg_box.setIcon(QMessageBox.Warning)
@@ -375,6 +392,7 @@ class NotePad(QMainWindow):
         return msg_box.exec()
 
     def confirm_overwrite(self, path):
+        """Pergunta se um arquivo existente pode ser substituído."""
         answer = QMessageBox.question(
             self, "Substituir arquivo", f"'{os.path.basename(path)}' já existe. Substituir?",
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
@@ -383,15 +401,18 @@ class NotePad(QMainWindow):
 
     # métodos de edição(Editar)
     def undo(self):
+        """Desfaz a última alteração da aba atual."""
         current_tab = self.get_current_tab()
         current_tab.undo()
 
     def redo(self):
+        """Refaz a alteração desfeita na aba atual."""
         current_tab = self.get_current_tab()
         current_tab.redo()
 
     # métodos de formatação(Formatação)
     def toggle_auto_save(self):
+        """Liga ou desliga o salvamento automático."""
         self.auto_save_enabled = not self.auto_save_enabled
         if self.auto_save_enabled:
             self.status_label.setText("Auto-save ativo")
@@ -401,11 +422,13 @@ class NotePad(QMainWindow):
             self.toggle_auto_save_button.setText("Ativar Auto-save")
 
     def init_auto_save(self):
+        """Inicia o temporizador do salvamento automático."""
         self.auto_save_timer = QTimer(self)
         self.auto_save_timer.timeout.connect(self.auto_save)
         self.auto_save_timer.start(60000)  # 60 segundos
 
     def auto_save(self):
+        """Salva as abas alteradas que já têm arquivo, sem abrir diálogos de formatação."""
         if not self.auto_save_enabled:
             return
 
@@ -428,57 +451,68 @@ class NotePad(QMainWindow):
                     document.setModified(False)
 
     def toggle_bold(self):
+        """Alterna o negrito da seleção."""
         current_tab = self.get_current_tab()
         formatador = Formatador(current_tab)
         formatador.toggle_bold()
 
     def toggle_italic(self):
+        """Alterna o itálico da seleção."""
         current_tab = self.get_current_tab()
         formatador = Formatador(current_tab)
         formatador.toggle_italic()
 
     def toggle_underline(self):
+        """Alterna o sublinhado da seleção."""
         current_tab = self.get_current_tab()
         formatador = Formatador(current_tab)
         formatador.toggle_underline()
 
     def increase_font_size(self):
+        """Aumenta a fonte da seleção."""
         current_tab = self.get_current_tab()
         formatador = Formatador(current_tab)
         formatador.increase_font_size()
 
     def decrease_font_size(self):
+        """Diminui a fonte da seleção."""
         current_tab = self.get_current_tab()
         formatador = Formatador(current_tab)
         formatador.decrease_font_size()
 
     def change_text_color(self):
+        """Muda a cor do texto."""
         current_tab = self.get_current_tab()
         formatador = Formatador(current_tab)
         formatador.change_text_color()
 
     def reset_formatting(self):
+        """Remove a formatação do documento."""
         current_tab = self.get_current_tab()
         formatador = Formatador(current_tab)
         formatador.reset_formatting()
 
     def change_font(self, font_family):
+        """Muda a família da fonte."""
         current_tab = self.get_current_tab()
         formatador = Formatador(current_tab)
         formatador.change_font_family(font_family)
 
     # Métodos de utilidade de texto(Ferramentas)
     def check_spelling(self):
+        """Destaca as palavras com possível erro de ortografia."""
         current_tab = self.get_current_tab()
         ferramentas = FerramentasTexto(current_tab)
         ferramentas.check_spelling()
 
     def search_and_replace(self):
+        """Abre o diálogo de pesquisa e substituição."""
         current_tab = self.get_current_tab()
         ferramentas = FerramentasTexto(current_tab)
         ferramentas.search_and_replace()
 
     def check_for_updates(self):
+        """Verifica atualizações e mostra um erro se a verificação falhar."""
         try:
             check_for_updates()
         except Exception as e:

@@ -1,3 +1,4 @@
+"""Verificação, download e execução de atualizações publicadas no GitHub."""
 import hashlib
 import os
 import platform
@@ -13,6 +14,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 
 def get_local_version():
+    """Lê a versão gravada no build, ou "0.0.0" se não houver."""
     version_file = Path(__file__).parent / "version.txt"
     if version_file.exists():
         return version_file.read_text().strip()
@@ -22,6 +24,7 @@ REPO = "RodrigoGalvao9/Editor-de-texto"
 CHECKSUMS_NAME = "SHA256SUMS"
 
 def get_asset_name():
+    """Retorna o nome do executável da release para o sistema atual."""
     system = platform.system().lower()
     if system == "windows":
         return "BlocoDeNotas.exe"
@@ -50,6 +53,7 @@ def get_expected_hash(assets, asset_name):
     return None
 
 def check_for_updates(auto_download=True):
+    """Compara com a última release e baixa a versão nova, se houver."""
     local_version = get_local_version()
     print(f"Versão atual: {local_version}")
 
@@ -86,6 +90,7 @@ def check_for_updates(auto_download=True):
         print(f"Erro ao verificar atualizações: {e}")
 
 def download_and_replace(url, asset_name, expected_hash):
+    """Baixa o executável, confere o SHA-256 e inicia a nova versão."""
     print("Baixando atualização...")
     # Diretório novo e exclusivo, para que o caminho do executável não seja previsível
     local_path = os.path.join(tempfile.mkdtemp(prefix="editor-update-"), asset_name)

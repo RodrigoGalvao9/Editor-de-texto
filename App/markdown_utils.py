@@ -1,9 +1,11 @@
+"""Detecção de formatação para decidir como salvar um documento."""
 from PySide6.QtGui import QFont, QTextFormat
 
 MARKDOWN_EXTENSIONS = (".md", ".markdown")
 
 
 def is_markdown_path(path):
+    """Indica se o caminho tem extensão de Markdown."""
     return path.lower().endswith(MARKDOWN_EXTENSIONS)
 
 

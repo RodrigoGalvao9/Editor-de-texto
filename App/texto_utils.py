@@ -1,3 +1,4 @@
+"""Ferramentas de texto: ortografia, pesquisa e substituição."""
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCharFormat, QTextCursor, QTextDocument
 from PySide6.QtWidgets import (
@@ -13,6 +14,7 @@ from spellchecker import SpellChecker
 
 
 class FerramentasTexto:
+    """Operações de texto sobre um QTextEdit."""
     def __init__(self, text_edit):
         self.text_edit = text_edit
         self.spell_checker = SpellChecker(language='pt')

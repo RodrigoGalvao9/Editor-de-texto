@@ -1,8 +1,10 @@
+"""Formatação de caracteres e parágrafos do texto."""
 from PySide6.QtGui import QFont, QTextBlockFormat, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import QColorDialog
 
 
 class Formatador:
+    """Aplica formatação ao texto de um QTextEdit."""
     def __init__(self, text_edit):
         self.text_edit = text_edit
         self.default_font = QFont("Arial", 12)
@@ -72,6 +74,7 @@ class Formatador:
             cursor.setCharFormat(format)
 
     def change_font_family(self, font_family: str) -> None:
+        """Muda a fonte da seleção ou do que for digitado em seguida."""
         cursor = self.text_edit.textCursor()
         char_format = cursor.charFormat()
         char_format.setFontFamilies([font_family])

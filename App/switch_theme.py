@@ -1,3 +1,4 @@
+"""Aplicação dos temas visuais (arquivos .qss)."""
 # App/style/theme.py
 
 from pathlib import Path
@@ -6,6 +7,7 @@ from PySide6.QtWidgets import QApplication
 
 
 def apply_theme(theme: str):
+    """Aplica o tema informado à aplicação, se o arquivo existir."""
     app = QApplication.instance()
     if not app:
         print("Erro: Nenhuma instância de QApplication foi encontrada.")
