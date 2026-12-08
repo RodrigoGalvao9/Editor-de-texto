@@ -376,23 +376,15 @@ class NotePad(QMainWindow):
         formatador.change_font_family(font_family)
 
     # Métodos de utilidade de texto(Ferramentas)
-    def run_keeping_saved_state(self, tab, action):
-        """Destaques não contam como alteração: só mudança no texto conta."""
-        document = tab.document()
-        text, modified = tab.toPlainText(), document.isModified()
-        action()
-        if tab.toPlainText() == text:
-            document.setModified(modified)
-
     def check_spelling(self):
         current_tab = self.get_current_tab()
         ferramentas = FerramentasTexto(current_tab)
-        self.run_keeping_saved_state(current_tab, ferramentas.check_spelling)
+        ferramentas.check_spelling()
 
     def search_and_replace(self):
         current_tab = self.get_current_tab()
         ferramentas = FerramentasTexto(current_tab)
-        self.run_keeping_saved_state(current_tab, ferramentas.search_and_replace)
+        ferramentas.search_and_replace()
 
     def check_for_updates(self):
         try:
