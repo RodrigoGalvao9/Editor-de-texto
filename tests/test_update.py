@@ -4,6 +4,7 @@ import sys
 from unittest.mock import MagicMock, patch
 
 import pytest
+import requests
 
 from App import update_utils
 
@@ -65,7 +66,7 @@ def test_check_for_updates_no_new_version(mock_get, mock_version_file, capsys):
 
 @patch("App.update_utils.requests.get")
 def test_check_for_updates_error_handling(mock_get, capsys):
-    mock_get.side_effect = Exception("Erro de conexão")
+    mock_get.side_effect = requests.ConnectionError("Erro de conexão")
     update_utils.check_for_updates(auto_download=True)
     captured = capsys.readouterr()
     assert "Erro ao verificar atualizações" in captured.out
@@ -151,3 +152,37 @@ def test_no_checksums_opens_release_page(mock_get, mock_version_file):
 
     mock_download.assert_not_called()
     mock_open.assert_called_once_with("http://fake-release-page")
+
+
+@pytest.mark.parametrize("payload", [
+    {},
+    {"tag_name": "versao-teste", "assets": []},
+    {"tag_name": None},
+])
+@patch("App.update_utils.requests.get")
+def test_unexpected_response_does_not_crash(mock_get, payload, mock_version_file, capsys):
+    mock_response = MagicMock()
+    mock_response.json.return_value = payload
+    mock_get.return_value = mock_response
+
+    update_utils.check_for_updates()
+
+    assert "Erro ao verificar atualizações" in capsys.readouterr().out
+
+
+@patch("App.update_utils.requests.get")
+def test_launch_failure_keeps_editor_open(mock_get, tmp_path):
+    content = b"binario"
+    mock_response = MagicMock()
+    mock_response.iter_content = lambda chunk_size: [content]
+    mock_response.__enter__.return_value = mock_response
+    mock_get.return_value = mock_response
+
+    with patch("App.update_utils.subprocess.Popen", side_effect=OSError("falhou")), \
+         patch("App.update_utils.notify") as mock_notify, \
+         patch("App.update_utils.sys.exit") as mock_exit:
+        update_utils.download_and_replace(
+            "http://fake-url/x", str(tmp_path / "novo"), hashlib.sha256(content).hexdigest())
+
+    mock_notify.assert_called_once()
+    mock_exit.assert_not_called()

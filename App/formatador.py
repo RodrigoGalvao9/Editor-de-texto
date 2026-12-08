@@ -15,12 +15,12 @@ class Formatador:
         if not cursor.hasSelection():
             return
 
-        format = cursor.charFormat()
-        if format.fontWeight() == QFont.Bold:
-            format.setFontWeight(QFont.Normal)
+        char_format = cursor.charFormat()
+        if char_format.fontWeight() == QFont.Bold:
+            char_format.setFontWeight(QFont.Normal)
         else:
-            format.setFontWeight(QFont.Bold)
-        cursor.setCharFormat(format)
+            char_format.setFontWeight(QFont.Bold)
+        cursor.setCharFormat(char_format)
 
     def toggle_italic(self):
         """Alterna entre itálico e normal no texto selecionado."""
@@ -28,9 +28,9 @@ class Formatador:
         if not cursor.hasSelection():
             return
 
-        format = cursor.charFormat()
-        format.setFontItalic(not format.fontItalic())
-        cursor.setCharFormat(format)
+        char_format = cursor.charFormat()
+        char_format.setFontItalic(not char_format.fontItalic())
+        cursor.setCharFormat(char_format)
 
     def toggle_underline(self):
         """Alterna entre sublinhado e sem sublinhado no texto selecionado."""
@@ -38,9 +38,9 @@ class Formatador:
         if not cursor.hasSelection():
             return
 
-        format = cursor.charFormat()
-        format.setFontUnderline(not format.fontUnderline())
-        cursor.setCharFormat(format)
+        char_format = cursor.charFormat()
+        char_format.setFontUnderline(not char_format.fontUnderline())
+        cursor.setCharFormat(char_format)
 
     def increase_font_size(self):
         """Aumenta o tamanho da fonte do texto selecionado."""
@@ -48,10 +48,10 @@ class Formatador:
         if not cursor.hasSelection():
             return
 
-        format = cursor.charFormat()
-        current_size = format.fontPointSize()
-        format.setFontPointSize(current_size + 2 if current_size else 14)
-        cursor.setCharFormat(format)
+        char_format = cursor.charFormat()
+        current_size = char_format.fontPointSize()
+        char_format.setFontPointSize(current_size + 2 if current_size else 14)
+        cursor.setCharFormat(char_format)
 
     def decrease_font_size(self):
         """Diminui o tamanho da fonte do texto selecionado."""
@@ -59,19 +59,19 @@ class Formatador:
         if not cursor.hasSelection():
             return
 
-        format = cursor.charFormat()
-        current_size = format.fontPointSize()
-        format.setFontPointSize(max(current_size - 2, 8) if current_size else 12)
-        cursor.setCharFormat(format)
+        char_format = cursor.charFormat()
+        current_size = char_format.fontPointSize()
+        char_format.setFontPointSize(max(current_size - 2, 8) if current_size else 12)
+        cursor.setCharFormat(char_format)
 
     def change_text_color(self):
         """Abre um diálogo para alterar a cor do texto selecionado."""
         color = QColorDialog.getColor()
         if color.isValid():
             cursor = self.text_edit.textCursor()
-            format = cursor.charFormat()
-            format.setForeground(color)
-            cursor.setCharFormat(format)
+            char_format = cursor.charFormat()
+            char_format.setForeground(color)
+            cursor.setCharFormat(char_format)
 
     def change_font_family(self, font_family: str) -> None:
         """Muda a fonte da seleção ou do que for digitado em seguida."""

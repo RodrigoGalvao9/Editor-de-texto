@@ -28,10 +28,9 @@ def get_asset_name():
     system = platform.system().lower()
     if system == "windows":
         return "BlocoDeNotas.exe"
-    elif system == "linux":
+    if system == "linux":
         return "BlocoDeNotas"
-    else:
-        raise Exception("Sistema operacional não suportado")
+    raise RuntimeError("Sistema operacional não suportado")
 
 def notify(message):
     """Mostra o aviso na tela, pois o executável não tem console."""
@@ -64,7 +63,7 @@ def check_for_updates(auto_download=True):
         response.raise_for_status()
         data = response.json()
 
-        latest_version = data["tag_name"].lstrip("v")
+        latest_version = str(data["tag_name"]).lstrip("v")
         asset_name = get_asset_name()
 
         if version.parse(latest_version) > version.parse(local_version):
@@ -86,7 +85,9 @@ def check_for_updates(auto_download=True):
                 webbrowser.open(data["html_url"])
         else:
             print("Você já está usando a versão mais recente.")
-    except Exception as e:
+    # rede, resposta inesperada ou versão inválida, disco e sistema não suportado
+    except (requests.RequestException, ValueError, KeyError, TypeError,
+            OSError, RuntimeError, webbrowser.Error) as e:
         print(f"Erro ao verificar atualizações: {e}")
 
 def download_and_replace(url, asset_name, expected_hash):
@@ -115,8 +116,9 @@ def download_and_replace(url, asset_name, expected_hash):
     try:
         if platform.system().lower() != "windows":
             os.chmod(local_path, 0o700)
-        subprocess.Popen([local_path])
-    except Exception as e:
+        # Sem "with": o editor encerra sem esperar a nova versão terminar
+        subprocess.Popen([local_path])  # pylint: disable=consider-using-with
+    except OSError as e:
         # Mantém o editor aberto se a nova versão não iniciar
         notify(f"Erro ao iniciar a nova versão: {e}")
         return

@@ -94,3 +94,14 @@ def test_spell_check_keeps_formatting(editor):
     editor.check_spelling()
     assert "**palavrra**" in tab.toMarkdown()
     assert tab.extraSelections()
+
+
+def test_open_non_utf8_file_shows_error(editor, monkeypatch, tmp_path):
+    path = tmp_path / "latin1.txt"
+    path.write_bytes("ação".encode("latin-1"))
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a, **k: (str(path), ""))
+    errors = []
+    monkeypatch.setattr(QMessageBox, "critical", lambda *a, **k: errors.append(a))
+    editor.open_file()
+    assert errors
+    assert editor.get_current_tab().toPlainText() == ""

@@ -251,7 +251,7 @@ class NotePad(QMainWindow):
                 self.file_paths[current_tab] = file_path
                 self.tab_widget.setTabText(
                     self.tab_widget.currentIndex(), os.path.basename(file_path))
-            except Exception as e:
+            except (OSError, UnicodeError) as e:
                 QMessageBox.critical(self, "Erro", f"Não foi possível abrir o arquivo: {e}")
 
     def has_unsaved_changes(self, tab):
@@ -301,7 +301,8 @@ class NotePad(QMainWindow):
             del self.file_paths[current_tab]
             self.markdown_tabs.discard(current_tab)
 
-    def closeEvent(self, event):
+    # O nome do método é definido pelo Qt
+    def closeEvent(self, event):  # pylint: disable=invalid-name
         """Pergunta sobre cada aba não salva antes de fechar a janela."""
         for i in range(self.tab_widget.count()):
             if not self.confirm_close(self.tab_widget.widget(i)):
@@ -351,7 +352,7 @@ class NotePad(QMainWindow):
         use_markdown = markdown and (formatted or tab in self.markdown_tabs)
         try:
             self.write_content(tab, file_path, use_markdown)
-        except Exception as e:
+        except (OSError, UnicodeError) as e:
             QMessageBox.critical(self, "Erro", f"Não foi possível salvar o arquivo: {e}")
             return False
 
@@ -442,7 +443,7 @@ class NotePad(QMainWindow):
                 use_markdown = markdown and (formatted or text_edit in self.markdown_tabs)
                 try:
                     self.write_content(text_edit, file_path, use_markdown)
-                except Exception as e:
+                except (OSError, UnicodeError) as e:
                     QMessageBox.critical(self, "Erro", f"Erro ao salvar automaticamente: {e}")
                     continue
                 # Se algo da formatação ficou de fora, a aba continua pendente
@@ -513,7 +514,4 @@ class NotePad(QMainWindow):
 
     def check_for_updates(self):
         """Verifica atualizações e mostra um erro se a verificação falhar."""
-        try:
-            check_for_updates()
-        except Exception as e:
-            QMessageBox.critical(self, "Erro", f"Erro ao verificar atualizações: {e}")
+        check_for_updates()
