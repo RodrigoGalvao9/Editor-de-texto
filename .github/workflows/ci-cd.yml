@@ -10,11 +10,13 @@ permissions:
 
 env:
   QT_QPA_PLATFORM: offscreen
-  QT_LOGGING_RULES: "qt.*.debug=true"
 
 jobs:
   build-windows:
     runs-on: windows-latest
+    env:
+      # No modo offscreen o Windows fica sem as fontes do sistema, e o negrito se perde nos testes
+      QT_QPA_PLATFORM: windows
 
     steps:
     - name: Checkout
