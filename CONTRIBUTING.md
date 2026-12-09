@@ -100,6 +100,11 @@ No corpo, ele deve dizer: `Isso reverte o commit <hash> .`, onde o hash é o SHA
     ```
     ou o equivalente para o projeto.
 
+## Código de conduta
+
+Ao participar, você concorda em seguir o [Código de Conduta](CODE_OF_CONDUCT.md).
+Para relatar vulnerabilidades, veja a [Política de Segurança](SECURITY.md).
+
 ## Versionamento
 
 Veja como numerar e publicar versões em [docs/versionamento.md](docs/versionamento.md).

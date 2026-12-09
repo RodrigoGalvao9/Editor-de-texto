@@ -1,94 +1,153 @@
-
-# Add 'root' label to any root file changes
+# Arquivos na raiz do repositório
 root:
   - changed-files:
       - any-glob-to-any-file:
           - '*'
           - '.*'
 
-# Add 'AnyChange' label to any changes within the entire repository
+# Qualquer mudança no repositório
 AnyChange:
   - changed-files:
       - any-glob-to-any-file:
           - '**'
 
-# Add 'Documentation' label to any changes in markdown files or documentation folders
+# Markdown e documentação
 documentation:
   - changed-files:
       - any-glob-to-any-file:
           - '**/*.md'
           - 'docs/**'
-          - 'docs/*'
-          - 'guides/*'
+          - 'guides/**'
+  - head-branch: ['^docs', '^doc', '^documentation']
 
-# Add 'source' label to any change in the application code
+# Código da aplicação
 source:
   - changed-files:
       - any-glob-to-any-file:
           - 'App/**'
           - 'main.py'
 
-# Add 'feature' label to any PR where the head branch name starts with feature
-feature:
-  - head-branch: ['^feature', 'feature']
-
-release:
-  - base-branch: ['main']
-
-bug:
-  - head-branch: ['^bug', 'bug']
-  - changed-files:
-      - any-glob-to-any-file:
-          - '**/bug/**'
-
-duplicate:
-  - head-branch: ['^duplicate', 'duplicate']
-
-enhancement:
-  - head-branch: ['^enhancement', 'enhancement']
-  - changed-files:
-      - any-glob-to-any-file:
-          - '**/enhancement/**'
-
-good first issue:
-  - head-branch: ['^good-first-issue', 'good-first-issue']
-
-help wanted:
-  - head-branch: ['^help-wanted', 'help-wanted']
-
-invalid:
-  - head-branch: ['^invalid', 'invalid']
-
-question:
-  - head-branch: ['^question', 'question']
-
-wontfix:
-  - head-branch: ['^wontfix', 'wontfix']
-
-security:
-  - head-branch: ['^security', 'security']
-  - changed-files:
-      - any-glob-to-any-file:
-          - '**/security/**'
-
-performance:
-  - head-branch: ['^performance', 'performance']
-  - changed-files:
-      - any-glob-to-any-file:
-          - '**/performance/**'
-
-refactor:
-  - head-branch: ['^refactor', 'refactor']
-  - changed-files:
-      - any-glob-to-any-file:
-          - '**/refactor/**'
-
+# Testes
 tests:
   - changed-files:
       - any-glob-to-any-file:
           - 'tests/**'
+          - 'conftest.py'
+  - head-branch: ['^test', '^tests']
 
+# Estilo visual (CSS, SCSS, temas) e formatação de código
+style:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '**/*.css'
+          - '**/*.scss'
+          - '**/*.qss'
+          - 'pages/**'
+          - '.stylelintrc*'
+          - '.editorconfig'
+  - head-branch: ['^style', '^css', '^lint']
+
+# Temas do editor (.qss)
+themes:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'App/style/**'
+
+# Acessibilidade
+accessibility:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'ACCESSIBILITY.md'
+  - head-branch: ['^a11y', '^accessibility', '^acessibilidade']
+
+# Arquivos da comunidade e de organização do projeto
+community:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'CODE_OF_CONDUCT.md'
+          - 'CONTRIBUTING.md'
+          - 'SECURITY.md'
+          - 'SUPPORT.md'
+          - '.github/ISSUE_TEMPLATE/**'
+          - '.github/PULL_REQUEST_TEMPLATE/**'
+          - '.github/pull_request_template.md'
+          - '.github/labeler.yml'
+
+# Dependências
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'requirements*.txt'
+          - '.github/dependabot.yml'
+  - head-branch: ['^dependabot', '^deps', '^dependencies']
+
+# Pipelines e análise de código
 ci/cd:
   - changed-files:
       - any-glob-to-any-file:
           - '.github/workflows/**'
+          - '.codacy.yml'
+          - '.codacy.yaml'
+  - head-branch: ['^ci', '^cd']
+
+# Build e empacotamento
+build:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'requirements*.txt'
+          - '*.spec'
+  - head-branch: ['^build']
+
+# Segurança
+security:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'SECURITY.md'
+          - 'App/update_utils.py'
+  - head-branch: ['^security', '^sec']
+
+# Branches de novos recursos
+feature:
+  - head-branch: ['^feature', '^feat']
+
+# Melhorias
+enhancement:
+  - head-branch: ['^enhancement', '^improve', '^enh']
+
+# Correção de bugs
+bug:
+  - head-branch: ['^bug', '^fix', '^hotfix']
+
+# Refatoração
+refactor:
+  - head-branch: ['^refactor']
+
+# Desempenho
+performance:
+  - head-branch: ['^performance', '^perf']
+
+# Manutenção geral
+chore:
+  - head-branch: ['^chore', '^misc']
+
+# Branches de release
+release:
+  - head-branch: ['^release']
+
+duplicate:
+  - head-branch: ['^duplicate']
+
+good first issue:
+  - head-branch: ['^good-first-issue']
+
+help wanted:
+  - head-branch: ['^help-wanted']
+
+invalid:
+  - head-branch: ['^invalid']
+
+question:
+  - head-branch: ['^question']
+
+wontfix:
+  - head-branch: ['^wontfix']

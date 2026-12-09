@@ -110,5 +110,10 @@ As dependências do projeto estão listadas no arquivo requirements.txt. Certifi
 ## Contribuições
 Contribuições são bem-vindas! Sinta-se à vontade para abrir issues ou enviar pull requests. Para mais detalhes sobre como contribuir, consulte o arquivo [CONTRIBUTING.md](./CONTRIBUTING.md).
 
+## Comunidade e segurança
+- [Código de Conduta](./CODE_OF_CONDUCT.md)
+- [Política de Segurança](./SECURITY.md)
+- [Acessibilidade](./ACCESSIBILITY.md)
+
 ## Licença
 Este projeto é licenciado sob a licença MIT. Consulte o arquivo LICENSE para mais detalhes.
