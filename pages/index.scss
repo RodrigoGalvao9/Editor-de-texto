@@ -3,76 +3,78 @@ $background-color: #1a1a2e;
 $text-color: #e0e0e0;
 $primary-color: #4a90e2;
 $primary-hover-color: #357ab8;
-$button-shadow-color: rgba(74, 144, 226, 0.5);
+$button-shadow-color: rgb(74 144 226 / 50%);
+$container-color: #23233e;
+$title-color: #fafafa;
 
 body {
-  font-family: Arial, sans-serif;
-  margin: 0;
-  padding: 0;
   background-color: $background-color;
   color: $text-color;
+  font-family: Arial, sans-serif;
   line-height: 1.6;
+  margin: 0;
+  padding: 0;
 }
 
 p {
-  margin: 20px 0;
   font-size: 18px;
+  margin: 20px 0;
 }
 
 .container {
-  max-width: 800px;
-  margin: 60px auto;
-  text-align: center;
-  padding: 30px;
-  background: lighten($background-color, 5%);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+  background: $container-color;
   border-radius: 10px;
+  box-shadow: 0 6px 12px rgb(0 0 0 / 20%);
+  margin: 60px auto;
+  max-width: 800px;
+  padding: 30px;
+  text-align: center;
+}
 
-  h1 {
-    color: lighten($text-color, 10%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-size: 30px;
+.title {
+  align-items: center;
+  color: $title-color;
+  display: flex;
+  font-size: 30px;
+  justify-content: center;
+}
 
-    a {
-      display: inline-block;
-      text-decoration: none;
-      color: $text-color;
-      transition: transform 0.3s ease;
+.title-link {
+  color: $text-color;
+  display: inline-block;
+  margin-left: 10px;
+  text-decoration: none;
+  transition: transform 0.3s ease;
+}
 
-      &:hover {
-        transform: scale(1.2);
-      }
+.title-link:hover {
+  transform: scale(1.2);
+}
 
-      img {
-        width: 30px; 
-        height: 30px;
-        vertical-align: middle; 
-      }
-    }
-  }
+.title-icon {
+  height: 30px;
+  vertical-align: middle;
+  width: 30px;
 }
 
 .download-links {
   margin: 30px 0;
+}
 
-  a {
-    display: inline-block;
-    margin: 15px;
-    padding: 15px 25px;
-    text-decoration: none;
-    color: #fff;
-    background-color: $primary-color;
-    border-radius: 5px;
-    font-size: 18px;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+.download-link {
+  background-color: $primary-color;
+  border-radius: 5px;
+  color: #fff;
+  display: inline-block;
+  font-size: 18px;
+  margin: 15px;
+  padding: 15px 25px;
+  text-decoration: none;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
 
-    &:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 8px 15px $button-shadow-color;
-      background-color: $primary-hover-color;
-    }
-  }
+.download-link:hover {
+  background-color: $primary-hover-color;
+  box-shadow: 0 8px 15px $button-shadow-color;
+  transform: translateY(-5px);
 }
