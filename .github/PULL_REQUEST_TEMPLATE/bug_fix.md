@@ -10,6 +10,7 @@
 <!-- Passos para garantir que o bug foi corrigido -->
 
 ## Checklist
+
 - [ ] O código segue o guia de estilo do projeto
 - [ ] Foram adicionados/atualizados testes
 - [ ] Documentação atualizada (se necessário)

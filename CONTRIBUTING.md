@@ -6,13 +6,13 @@ Obrigado por considerar contribuir para este projeto! Abaixo estão as diretrize
 
 ## Formato da mensagem
 
-Cada mensagem de commit consiste em um **cabeçalho**, um **corpo** e um **rodapé**. 
+Cada mensagem de commit consiste em um **cabeçalho**, um **corpo** e um **rodapé**.
 
 ## Cabeçalho
 
 Tem um formato pré-definido, que inclui um **tipo** e um **título**:
 
-```
+```text
 <tipo>(<escopo opcional>): <título>
 
 <corpo opcional>
@@ -28,7 +28,6 @@ docs: instruções de iniciar projeto com docker
 O **cabeçalho** é obrigatório.
 
 Qualquer linha da mensagem do commit não pode ter mais de 100 caracteres! Assim fica mais fácil para ler no GitHub, Gitlab e outras ferramentas de git.
-
 
 ### Tipo
 
@@ -58,7 +57,7 @@ O título contém uma descrição sucinta da mudança:
 
 ## Corpo
 
-Um corpo de mensagem de commit mais longo PODE ser fornecido após o título, fornecendo informações contextuais adicionais sobre as alterações no código. 
+Um corpo de mensagem de commit mais longo PODE ser fornecido após o título, fornecendo informações contextuais adicionais sobre as alterações no código.
 
 Configure a mensagem com um wrap de 80 caracteres
 
@@ -68,18 +67,19 @@ O corpo DEVE começar depois de uma linha em branco após a descrição.
 
 ## Rodapé
 
-Um rodapé PODE ser fornecido depois de uma linha em branco após o corpo. 
+Um rodapé PODE ser fornecido depois de uma linha em branco após o corpo.
 
 ## Reverter um commit
-Se o commit reverte um commit anterior, ele deve começar por `revert:`, seguido pelo cabeçalho do commit revertido. 
+
+Se o commit reverte um commit anterior, ele deve começar por `revert:`, seguido pelo cabeçalho do commit revertido.
 
 No corpo, ele deve dizer: `Isso reverte o commit <hash> .`, onde o hash é o SHA do commit sendo revertido.
 
 ## Estilo de Código
 
-- Use nomes significativos para variáveis e funções.
-- Escreva comentários claros e concisos quando necessário.
-- Certifique-se de que seu código seja lintado e formatado antes de enviar.
+* Use nomes significativos para variáveis e funções.
+* Escreva comentários claros e concisos quando necessário.
+* Certifique-se de que seu código seja lintado e formatado antes de enviar.
 
 ## Pull Requests
 
@@ -91,13 +91,15 @@ No corpo, ele deve dizer: `Isso reverte o commit <hash> .`, onde o hash é o SHA
 
 ## Testes
 
-- Escreva testes unitários para qualquer nova funcionalidade.
-- Certifique-se de que todos os testes existentes passem antes de enviar suas alterações.
-- Use um framework de testes consistente (por exemplo, Jest, Pytest, etc.).
-- Execute os testes localmente usando o comando:
+* Escreva testes unitários para qualquer nova funcionalidade.
+* Certifique-se de que todos os testes existentes passem antes de enviar suas alterações.
+* Use um framework de testes consistente (por exemplo, Jest, Pytest, etc.).
+* Execute os testes localmente usando o comando:
+
     ```bash
     pytest -v
     ```
+
     ou o equivalente para o projeto.
 
 ## Código de conduta
@@ -111,8 +113,8 @@ Veja como numerar e publicar versões em [docs/versionamento.md](docs/versioname
 
 ## Notas Adicionais
 
-- Respeite o código de conduta do projeto.
-- Se você não tiver certeza sobre uma alteração, sinta-se à vontade para abrir uma issue para discussão.
-- Contribuições de todos os tamanhos são bem-vindas, desde a correção de erros de digitação até a implementação de novas funcionalidades.
+* Respeite o código de conduta do projeto.
+* Se você não tiver certeza sobre uma alteração, sinta-se à vontade para abrir uma issue para discussão.
+* Contribuições de todos os tamanhos são bem-vindas, desde a correção de erros de digitação até a implementação de novas funcionalidades.
 
 Obrigado por suas contribuições!

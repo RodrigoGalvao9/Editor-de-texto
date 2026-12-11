@@ -10,6 +10,7 @@
 <!-- Passos para testar o novo recurso -->
 
 ## Checklist
+
 - [ ] O código segue o guia de estilo do projeto
 - [ ] Foram adicionados/atualizados testes
 - [ ] Documentação atualizada (se necessário)

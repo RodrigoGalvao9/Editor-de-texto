@@ -7,6 +7,7 @@
 <!-- Explique o motivo da melhoria, refatoração ou reversão -->
 
 ## Checklist
+
 - [ ] O código segue o guia de estilo do projeto
 - [ ] Não houve alteração de comportamento externo (exceto se revertendo)
 - [ ] Foram adicionados/atualizados testes (se necessário)

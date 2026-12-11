@@ -8,7 +8,7 @@ o workflow `CI/CD Pipeline` testa, gera os executáveis e publica a release.
 Use `vMAIOR.MENOR.CORREÇÃO`, por exemplo `v1.2.3`.
 
 | Parte | Quando aumentar | Exemplo |
-|---|---|---|
+| --- | --- | --- |
 | MAIOR | Mudança que quebra o uso anterior | `v1.4.2` para `v2.0.0` |
 | MENOR | Recurso novo, sem quebrar o que existe | `v1.4.2` para `v1.5.0` |
 | CORREÇÃO | Somente correção de bug ou de segurança | `v1.4.2` para `v1.4.3` |

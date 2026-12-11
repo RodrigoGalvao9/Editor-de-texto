@@ -4,7 +4,7 @@ Este é um editor de texto avançado desenvolvido em Python com a biblioteca `Py
 
 ## Funcionalidades
 
-- **Criação de Abas**: 
+- **Criação de Abas**:
   - Permite abrir múltiplas abas para edição de texto.(`Ctrl+N`)
 - **Formatação de Texto**
   - Negrito (`Ctrl+B`)
@@ -55,7 +55,7 @@ Este é um editor de texto avançado desenvolvido em Python com a biblioteca `Py
   - `Ctrl+Shift+C`: Alterar cor do texto
   - `Ctrl+Shift+P`: Verificar ortografia
 
-# Fluxograma de funcionalidades do projeto
+## Fluxograma de funcionalidades do projeto
 
 Você pode visualizar o fluxo do programa no mapa mental abaixo:
 
@@ -68,24 +68,28 @@ Você pode visualizar o fluxo do programa no mapa mental abaixo:
 - **SpellChecker**: Biblioteca para verificação ortográfica.
 - **PyTest**: Ferramenta para testes automatizados
 
-
 ## Como Executar
 
 1. Certifique-se de ter o Python instalado (versão 3.10 ou superior).
 2. Instale as dependências necessárias:
-  ```bash
-  pip install -r requirements.txt
-  ```
-3. Execute o arquivo Principal:
-  ```bash
-  python main.py
-  ```
-4. (Opcional) Crie um executável para facilitar a execução:
-  ```bash
-  pyinstaller --onefile main.py
-  ```
-  O executável será gerado na pasta `dist`.
 
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. Execute o arquivo Principal:
+
+   ```bash
+   python main.py
+   ```
+
+4. (Opcional) Crie um executável para facilitar a execução:
+
+   ```bash
+   pyinstaller --onefile main.py
+   ```
+
+   O executável será gerado na pasta `dist`.
 
 ## Dependências
 
@@ -108,12 +112,15 @@ As dependências do projeto estão listadas no arquivo requirements.txt. Certifi
 -->
 
 ## Contribuições
+
 Contribuições são bem-vindas! Sinta-se à vontade para abrir issues ou enviar pull requests. Para mais detalhes sobre como contribuir, consulte o arquivo [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Comunidade e segurança
+
 - [Código de Conduta](./CODE_OF_CONDUCT.md)
 - [Política de Segurança](./SECURITY.md)
 - [Acessibilidade](./ACCESSIBILITY.md)
 
 ## Licença
+
 Este projeto é licenciado sob a licença MIT. Consulte o arquivo LICENSE para mais detalhes.

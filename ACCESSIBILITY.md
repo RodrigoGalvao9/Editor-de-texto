@@ -10,7 +10,7 @@ existe, o que ainda **não foi verificado** e como pedir melhorias.
 Os menus podem ser usados sem mouse, e as principais ações têm atalho:
 
 | Ação | Atalho |
-|---|---|
+| --- | --- |
 | Nova aba | `Ctrl+N` |
 | Abrir | `Ctrl+O` |
 | Salvar | `Ctrl+S` |
