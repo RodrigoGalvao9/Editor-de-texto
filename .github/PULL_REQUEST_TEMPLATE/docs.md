@@ -7,5 +7,6 @@
 <!-- Motive a atualização ou criação da documentação -->
 
 ## Checklist
+
 - [ ] Documentação clara e objetiva
 - [ ] Não há erros de digitação ou formatação

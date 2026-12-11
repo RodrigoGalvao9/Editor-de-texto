@@ -8,6 +8,7 @@ labels: bug
 Uma descrição clara e concisa do problema.
 
 **Passos para Reproduzir**
+
 1. Vá para '...'
 2. Clique em '...'
 3. Role para baixo até '...'
@@ -20,6 +21,7 @@ Descreva o que você esperava que acontecesse.
 Se aplicável, adicione capturas de tela para ajudar a explicar o problema.
 
 **Ambiente**
+
 - Sistema Operacional: [e.g. Windows 10]
 - Versão do Python: [e.g. 3.10]
 - Versão do Projeto: [e.g. 1.0.0]
